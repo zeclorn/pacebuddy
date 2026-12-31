@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Pace Buddy turns a run distance and time into pace per mile and per kilometer, or a target pace into a finish time, with even-pace splits."
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#050b16" />
+    <title>Pace Buddy</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Loaded before first paint so the saved theme applies without a flash. -->
+    <script src="theme.js"></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <button class="theme-toggle" type="button" id="theme-toggle">
+          Light mode
+        </button>
+        <h1 class="app__title">Pace Buddy</h1>
+        <p class="app__subtitle">
+          Find your pace from a distance and time, or your finish time from a
+          target pace.
+        </p>
+      </header>
+
+      <fieldset class="mode-switch">
+        <legend class="visually-hidden">What do you want to calculate?</legend>
+        <label class="mode-switch__option">
+          <input type="radio" name="mode" value="pace" id="mode-pace" checked />
+          <span>Find my pace</span>
+        </label>
+        <label class="mode-switch__option">
+          <input type="radio" name="mode" value="finish" id="mode-finish" />
+          <span>Find my finish time</span>
+        </label>
+      </fieldset>
+
+      <section class="distance-guide" aria-labelledby="distance-guide-toggle">
+        <div class="distance-guide__header">
+          <button
+            class="distance-guide__toggle"
+            type="button"
+            id="distance-guide-toggle"
+            aria-expanded="false"
+            aria-controls="distance-guide-content"
+          >
+            Quick Distance Reference
+          </button>
+        </div>
+        <div class="distance-guide__content" id="distance-guide-content" hidden>
+          <p class="distance-guide__description">
+            Select a distance to fill it into the calculator.
+          </p>
+          <table class="distance-guide__table">
+            <thead>
+              <tr>
+                <th scope="col">Event</th>
+                <th scope="col">Meters</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <button type="button" class="distance-guide__fill" data-meters="400">
+                    Track Lap
+                  </button>
+                </td>
+                <td>400</td>
+              </tr>
+              <tr>
+                <td>
+                  <button type="button" class="distance-guide__fill" data-meters="1609.344">
+                    1 Mile
+                  </button>
+                </td>
+                <td>1,609.344</td>
+              </tr>
+              <tr>
+                <td>
+                  <button type="button" class="distance-guide__fill" data-meters="5000">
+                    5K
+                  </button>
+                </td>
+                <td>5,000</td>
+              </tr>
+              <tr>
+                <td>
+                  <button type="button" class="distance-guide__fill" data-meters="10000">
+                    10K
+                  </button>
+                </td>
+                <td>10,000</td>
+              </tr>
+              <tr>
+                <td>
+                  <button type="button" class="distance-guide__fill" data-meters="21097.5">
+                    Half Marathon
+                  </button>
+                </td>
+                <td>21,097.5</td>
+              </tr>
+              <tr>
+                <td>
+                  <button type="button" class="distance-guide__fill" data-meters="42195">
+                    Marathon
+                  </button>
+                </td>
+                <td>42,195</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <form class="pace-form" id="pace-form" novalidate>
+        <div class="pace-form__field">
+          <label class="pace-form__label" for="distance">Distance</label>
+          <div class="pace-form__distance-row">
+            <input
+              class="pace-form__input"
+              type="number"
+              id="distance"
+              inputmode="decimal"
+              min="0"
+              step="any"
+              placeholder="e.g. 5000"
+              autocomplete="off"
+              aria-describedby="distance-error"
+            />
+            <select
+              class="pace-form__input pace-form__select"
+              id="distance-unit"
+              aria-label="Distance unit"
+            >
+              <option value="meters" selected>meters</option>
+              <option value="km">km</option>
+              <option value="miles">miles</option>
+            </select>
+          </div>
+          <p class="pace-form__error" id="distance-error" hidden></p>
+        </div>
+
+        <div
+          class="pace-form__field"
+          id="time-field"
+          role="group"
+          aria-labelledby="time-label"
+          aria-describedby="time-error"
+        >
+          <span class="pace-form__label" id="time-label">Time</span>
+          <div class="pace-form__time-row">
+            <input
+              class="pace-form__input pace-form__time-input"
+              type="text"
+              id="time-hours"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="2"
+              placeholder="hh"
+              autocomplete="off"
+              aria-label="Hours"
+            />
+            <span class="pace-form__time-separator" aria-hidden="true">:</span>
+            <input
+              class="pace-form__input pace-form__time-input"
+              type="text"
+              id="time-minutes"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="2"
+              placeholder="mm"
+              autocomplete="off"
+              aria-label="Minutes"
+            />
+            <span class="pace-form__time-separator" aria-hidden="true">:</span>
+            <input
+              class="pace-form__input pace-form__time-input"
+              type="text"
+              id="time-seconds"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="2"
+              placeholder="ss"
+              autocomplete="off"
+              aria-label="Seconds"
+            />
+          </div>
+          <p class="pace-form__error" id="time-error" hidden></p>
+        </div>
+
+        <div
+          class="pace-form__field"
+          id="pace-field"
+          role="group"
+          aria-labelledby="pace-label"
+          aria-describedby="pace-error"
+          hidden
+        >
+          <span class="pace-form__label" id="pace-label">Target pace</span>
+          <div class="pace-form__pace-row">
+            <input
+              class="pace-form__input pace-form__time-input"
+              type="text"
+              id="pace-minutes"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="2"
+              placeholder="mm"
+              autocomplete="off"
+              aria-label="Pace minutes"
+            />
+            <span class="pace-form__time-separator" aria-hidden="true">:</span>
+            <input
+              class="pace-form__input pace-form__time-input"
+              type="text"
+              id="pace-seconds"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="2"
+              placeholder="ss"
+              autocomplete="off"
+              aria-label="Pace seconds"
+            />
+            <select
+              class="pace-form__input pace-form__select"
+              id="pace-unit"
+              aria-label="Pace unit"
+            >
+              <option value="miles" selected>per mile</option>
+              <option value="km">per km</option>
+            </select>
+          </div>
+          <p class="pace-form__error" id="pace-error" hidden></p>
+        </div>
+
+        <button class="pace-form__button" type="submit" id="submit-button">
+          Calculate Pace
+        </button>
+      </form>
+
+      <section class="pace-result" id="pace-result" aria-live="polite" aria-atomic="true">
+        <div class="pace-result__summary" id="result-summary" hidden>
+          <p class="pace-result__value" id="result-primary"></p>
+          <p class="pace-result__value pace-result__value--secondary" id="result-secondary"></p>
+          <p class="pace-result__meta" id="result-meta"></p>
+        </div>
+      </section>
+
+      <details class="splits" id="splits" hidden>
+        <summary class="splits__summary">Splits</summary>
+        <div class="splits__controls">
+          <label class="splits__label" for="split-unit">Split every</label>
+          <select class="pace-form__input pace-form__select" id="split-unit">
+            <option value="miles" selected>mile</option>
+            <option value="km">km</option>
+          </select>
+        </div>
+        <table class="splits__table">
+          <thead>
+            <tr>
+              <th scope="col" id="splits-distance-heading">Mile</th>
+              <th scope="col">Elapsed time</th>
+            </tr>
+          </thead>
+          <tbody id="splits-body"></tbody>
+        </table>
+        <p class="splits__note" id="splits-note" hidden></p>
+      </details>
+
+      <noscript>
+        <p class="pace-form__error">Pace Buddy needs JavaScript to calculate.</p>
+      </noscript>
+    </main>
+
+    <script src="pace-utils.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
