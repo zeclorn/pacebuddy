@@ -1,13 +1,15 @@
 {
   "name": "pacebuddy",
-  "version": "1.0.0",
-  "description": "Utility helpers and tests for the Pace Buddy web app.",
-  "main": "pace-utils.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Pace Buddy: a static running pace calculator. The site lives in public/; this file only drives the tests.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "playwright test",
+    "serve": "node tests/e2e/server.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "MIT",
-  "type": "commonjs"
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
 }
