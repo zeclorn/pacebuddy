@@ -51,7 +51,9 @@ http
     const type = TYPES[path.extname(file)];
     // Stay inside public/ and only serve known site file types.
     if (!file.startsWith(ROOT + path.sep) || !type || !fs.existsSync(file)) {
-      response.writeHead(404, siteHeaders).end("Not found");
+      // Same behaviour as Cloudflare Pages: unknown paths get 404.html.
+      response.writeHead(404, { ...siteHeaders, "Content-Type": TYPES[".html"] });
+      fs.createReadStream(path.join(ROOT, "404.html")).pipe(response);
       return;
     }
 
