@@ -30,6 +30,7 @@ The site is plain HTML, CSS and JavaScript: no build step and no runtime depende
   - `pace-utils.js` – Pure maths and input validation. No DOM access; shared by the page and the unit tests.
   - `app.js` – Browser UI: reads the form, renders results, saves preferences.
   - `theme.js` – Applies the saved theme before first paint.
+  - `404.html` – Shown (with a real 404 status) for any address that does not exist.
   - `_headers` – Security headers applied by Cloudflare Pages (Content-Security-Policy and friends).
 - `tests/unit/` – Unit tests for `pace-utils.js` using Node's built-in test runner.
 - `tests/e2e/` – Browser tests (Playwright) and the small local server they run against.

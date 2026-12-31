@@ -544,3 +544,13 @@ body {
     transition: none !important;
   }
 }
+
+.not-found {
+  margin-bottom: 0;
+}
+
+.not-found__link {
+  display: inline-block;
+  margin-top: 1rem;
+  text-decoration: none;
+}

@@ -252,3 +252,27 @@ test.describe("layout", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test.describe("unknown addresses", () => {
+  for (const address of ["/package.json", "/tests/unit/nope.js", "/no-such-page"]) {
+    test(`${address} is a real 404 with a way home`, async ({ page }) => {
+      const response = await page.goto(address);
+      expect(response.status()).toBe(404);
+      expect(response.headers()["content-security-policy"]).toContain("default-src 'none'");
+
+      await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+      await expect(page.locator("#pace-form")).toHaveCount(0);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", /dark|light/);
+
+      // The browser logs the 404 itself; anything else is still a failure.
+      page.problems.splice(
+        0,
+        page.problems.length,
+        ...page.problems.filter((text) => !text.includes("status of 404"))
+      );
+
+      await page.getByRole("link", { name: "Go to Pace Buddy" }).click();
+      await expect(page.locator("#pace-form")).toBeVisible();
+    });
+  }
+});
